@@ -1,3 +1,4 @@
+
 name: Build NR RuView APK
 
 on:
@@ -5,15 +6,13 @@ on:
   push:
     branches: [ main, master ]
     paths:
-      - 'app/**'
-      - '*.gradle'
-      - 'settings.gradle'
-      - 'gradle.properties'
-      - '.github/workflows/build-apk.yml'
+      - 'wifi/**'
+      - '.github/workflows/main.yml'
 
 jobs:
   build:
     runs-on: ubuntu-24.04
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -24,21 +23,21 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # v4 avoids requesting Google's removed legacy SDK package "tools".
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools'
 
-      - name: Install Android platform and build tools
+      - name: Install Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Build debug APK
+      - name: Build APK
+        working-directory: wifi
         run: gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: NR-RuView-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: wifi/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
